@@ -1,0 +1,108 @@
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "FakeMouseESP"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+local espEnabled = false
+
+local open = Instance.new("TextButton")
+open.Size = UDim2.fromOffset(100, 35)
+open.Position = UDim2.fromOffset(20, 150)
+open.Text = "OPEN ESP"
+open.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+open.TextColor3 = Color3.new(1,1,1)
+open.Parent = gui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(260, 150)
+frame.Position = UDim2.new(0.5, -130, 0.5, -75)
+frame.BackgroundColor3 = Color3.fromRGB(18,18,18)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,10)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,-40,0,40)
+title.Text = "FAKE MOUSE | ESP"
+title.TextColor3 = Color3.fromRGB(255,40,40)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 17
+title.Parent = frame
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(35,35)
+close.Position = UDim2.new(1,-35,0,0)
+close.Text = "X"
+close.TextColor3 = Color3.new(1,1,1)
+close.BackgroundColor3 = Color3.fromRGB(150,0,0)
+close.Parent = frame
+
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(0.8,0,0,45)
+toggle.Position = UDim2.new(0.1,0,0.55,0)
+toggle.Text = "ESP : OFF"
+toggle.TextColor3 = Color3.new(1,1,1)
+toggle.BackgroundColor3 = Color3.fromRGB(180,0,0)
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 18
+toggle.Parent = frame
+
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(0,8)
+
+toggle.MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+
+    if espEnabled then
+        toggle.Text = "ESP : ON"
+        toggle.BackgroundColor3 = Color3.fromRGB(0,180,65)
+    else
+        toggle.Text = "ESP : OFF"
+        toggle.BackgroundColor3 = Color3.fromRGB(180,0,0)
+    end
+end)
+
+close.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
+
+open.MouseButton1Click:Connect(function()
+    frame.Visible = true
+end)
+
+-- Перетаскивание меню
+local dragging = false
+local dragStart
+local startPos
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
